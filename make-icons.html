@@ -1,0 +1,44 @@
+<!DOCTYPE html><html lang="ru"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Иконки Вдвоём</title><style>
+body{margin:0;min-height:100vh;background:#0D0718;color:#F6F0E8;font-family:system-ui,sans-serif;display:flex;align-items:center;justify-content:center;padding:24px}
+.card{max-width:520px;width:100%;background:#1B1133;border:1px solid rgba(167,139,250,.35);border-radius:22px;padding:28px}
+h1{font-size:22px;margin:0 0 8px}.sub{color:#B7A9D6;font-size:14px;margin-bottom:20px}
+.item{display:flex;align-items:center;gap:16px;background:#140B26;border:1px solid rgba(167,139,250,.2);border-radius:16px;padding:14px;margin-bottom:12px}
+canvas{border-radius:12px;flex-shrink:0}
+.meta{flex:1;min-width:0}.meta b{display:block;font-size:14px}.meta span{font-size:12px;color:#8D7FB0}
+button{background:linear-gradient(115deg,#8B5CF6,#FF4FA3 55%,#FFB454);color:#16092B;border:none;font-weight:800;font-size:13.5px;padding:10px 16px;border-radius:12px;cursor:pointer}
+button:hover{filter:brightness(1.1)}
+.hint{font-size:12.5px;color:#8D7FB0;border:1px dashed rgba(167,139,250,.35);border-radius:12px;padding:10px 12px;margin-top:6px}
+</style></head><body><div class="card">
+<h1>💞 Иконки для установки</h1>
+<p class="sub">Нажми каждую кнопку — скачается PNG. Потом загрузи все три файла в репозиторий GitHub рядом с index.html.</p>
+<div id="list"></div>
+<div class="hint">Имена файлов должны быть точно такими, как подписано. Ничего переименовывать не нужно — браузер сохранит их правильно.</div>
+</div><script>
+function draw(size,mask){
+  const c=document.createElement('canvas');c.width=c.height=size;const x=c.getContext('2d');
+  x.fillStyle='#0D0718';
+  if(mask)x.fillRect(0,0,size,size);
+  else{const r=size*.22;x.beginPath();x.moveTo(r,0);x.arcTo(size,0,size,size,r);x.arcTo(size,size,0,size,r);x.arcTo(0,size,0,0,r);x.arcTo(0,0,size,0,r);x.closePath();x.fill()}
+  const g=x.createLinearGradient(0,0,size,size);g.addColorStop(0,'#8B5CF6');g.addColorStop(.55,'#FF4FA3');g.addColorStop(1,'#FFB454');
+  const k=mask?.6:.78,s=size*k,o=(size-s)/2;
+  x.save();x.translate(o,o);x.scale(s/32,s/32);x.fillStyle=g;
+  x.beginPath();x.moveTo(16,27);x.bezierCurveTo(9,22,5,18,5,13.2);x.bezierCurveTo(5,9.8,7.6,7.2,10.8,7.2);
+  x.bezierCurveTo(13,7.2,15,8.4,16,10.2);x.bezierCurveTo(17,8.4,19,7.2,21.2,7.2);
+  x.bezierCurveTo(24.4,7.2,27,9.8,27,13.2);x.bezierCurveTo(27,18,23,22,16,27);x.closePath();x.fill();x.restore();
+  return c;
+}
+const specs=[['icon-192.png',192,false],['icon-512.png',512,false],['icon-maskable-512.png',512,true]];
+const list=document.getElementById('list');
+specs.forEach(([name,size,mask])=>{
+  const c=draw(size,mask);
+  const prev=document.createElement('canvas');prev.width=prev.height=64;prev.getContext('2d').drawImage(c,0,0,64,64);
+  const row=document.createElement('div');row.className='item';
+  row.appendChild(prev);
+  const meta=document.createElement('div');meta.className='meta';meta.innerHTML='<b>'+name+'</b><span>'+size+'×'+size+(mask?' · maskable':'')+'</span>';
+  row.appendChild(meta);
+  const btn=document.createElement('button');btn.textContent='Скачать';
+  btn.onclick=()=>c.toBlob(b=>{const u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),2000);btn.textContent='✓ Скачано'},'image/png');
+  row.appendChild(btn);list.appendChild(row);
+});
+</script></body></html>
