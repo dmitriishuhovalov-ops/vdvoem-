@@ -1,68 +1,99 @@
 <!DOCTYPE html><html lang="ru"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Проверка установки</title><style>
+<title>Проверка установки · v2</title><style>
 body{margin:0;min-height:100vh;background:#0D0718;color:#F6F0E8;font-family:system-ui,sans-serif;display:flex;align-items:center;justify-content:center;padding:24px}
 .card{max-width:560px;width:100%;background:#1B1133;border:1px solid rgba(167,139,250,.35);border-radius:22px;padding:28px}
 h1{font-size:22px;margin:0 0 6px}.sub{color:#B7A9D6;font-size:13.5px;margin-bottom:18px}
 .row{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px dashed rgba(167,139,250,.2);font-size:14px}
 .row:last-child{border:none}.row .ic{flex-shrink:0}.row .k{flex:1;color:#B7A9D6}.row .v{font-weight:700;text-align:right;max-width:55%;word-break:break-word}
 .bad{color:#FF5470}.good{color:#3CE6A0}.warn{color:#FFB454}
-#verdict{margin-top:16px;padding:14px;border-radius:14px;font-size:14px;font-weight:600;background:#140B26;border:1px solid rgba(167,139,250,.25)}
-button{margin-top:14px;background:linear-gradient(115deg,#8B5CF6,#FF4FA3 55%,#FFB454);color:#16092B;border:none;font-weight:800;padding:11px 18px;border-radius:12px;cursor:pointer;font-size:14px}
+#verdict{margin-top:16px;padding:14px;border-radius:14px;font-size:14px;font-weight:600;background:#140B26;border:1px solid rgba(167,139,250,.25);line-height:1.5}
+.btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+button{background:linear-gradient(115deg,#8B5CF6,#FF4FA3 55%,#FFB454);color:#16092B;border:none;font-weight:800;padding:11px 18px;border-radius:12px;cursor:pointer;font-size:14px}
+button:hover{filter:brightness(1.1)}
 </style></head><body><div class="card">
-<h1>🔍 Почему не устанавливается</h1>
-<p class="sub">Проверка условий Chrome прямо на этом адресе.</p>
+<h1>🔍 Проверка установки · v2</h1>
+<p class="sub">Исправлена ложная тревога по иконкам: размеры теперь сравниваются числами, а не строками.</p>
 <div id="rows"></div><div id="verdict">Проверяем…</div>
-<button onclick="run()">Проверить ещё раз</button>
+<div class="btns"><button id="again">Проверить ещё раз</button><button id="install" hidden>⬇️ Установить сейчас</button></div>
 </div><script>
-const $=id=>document.getElementById(id);const rows=[];let promptFired=false;
-addEventListener('beforeinstallprompt',e=>{e.preventDefault();promptFired=true});
-function add(ic,k,v,cls){rows.push({ic,k,v,cls});$('rows').innerHTML=rows.map(r=>`<div class="row"><span class="ic">${r.ic}</span><span class="k">${r.k}</span><span class="v ${r.cls||''}">${r.v}</span></div>`).join('')}
-async function imgSize(url){return new Promise(res=>{const i=new Image();i.onload=()=>res(i.naturalWidth+'×'+i.naturalHeight);i.onerror=()=>res(null);i.src=url})}
+'use strict';
+const $=id=>document.getElementById(id);
+const ua=navigator.userAgent;
+const isIOS=/iphone|ipad|ipod/i.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const isFirefox=/firefox|fxios/i.test(ua);
+const isAndroid=/android/i.test(ua);
+const isChromium=/chrome|crios|crmo|edg\//i.test(ua)&&!isFirefox;
+const browserName=(isIOS?'iOS · '+(isChromium?'Chrome':(/fxios/i.test(ua)?'Firefox':'Safari/другой')):(isFirefox?'Firefox':(isChromium?'Chrome/Chromium':'другой браузер')))+(isAndroid?' · Android':'');
+let rows=[],deferred=null,promptFired=false;
+let hard={https:false,man:false,icons:false,sw:false};
+function render(){$('rows').innerHTML=rows.map(r=>'<div class="row"><span class="ic">'+r.ic+'</span><span class="k">'+r.k+'</span><span class="v '+(r.cls||'')+'">'+r.v+'</span></div>').join('')}
+function add(id,ic,k,v,cls){const ex=rows.find(r=>r.id===id);if(ex){ex.ic=ic;ex.v=v;ex.cls=cls}else rows.push({id,ic,k,v,cls});render()}
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;promptFired=true;$('install').hidden=false;
+  add('prompt','✅','Chrome готов к установке','да — жми «Установить сейчас»','good');verdict()});
+function imgSize(url){return new Promise(res=>{const i=new Image();i.onload=()=>res({w:i.naturalWidth,h:i.naturalHeight});i.onerror=()=>res(null);i.src=url})}
+function verdict(){
+  const ok=hard.https&&hard.man&&hard.icons&&hard.sw;let t;
+  if(!ok)t='❌ Установка блокируется пунктами с красным крестиком выше. Пришли этот список — скажу точно, что поправить.';
+  else if(isIOS)t='🍎 Все файлы на месте. На iPhone/iPad устанавливает только Safari: открой этот адрес в <b>Safari</b> → Поделиться → <b>«На экран Домой»</b>. Chrome на iOS не умеет — ограничение Apple.';
+  else if(promptFired)t='🎉 Всё на месте и Chrome готов. Жми <b>«Установить сейчас»</b> ниже — или меню ⋮ → «Установить приложение».';
+  else if(isFirefox)t='✅ Все файлы на месте — прошлая красная строка про иконки была багом проверки, извини. Firefox не присылает событие установки, поэтому строка про Chrome здесь не показатель. <b>Android:</b> меню Firefox → «Установить». <b>Компьютер:</b> Firefox приложения не устанавливает — открой этот адрес в Chrome или Edge.';
+  else t='✅ Все жёсткие условия выполнены. Меню ⋮ → <b>«Установить приложение»</b>. Если пункта нет: закрой все вкладки этого сайта, открой заново, побудь на странице ~30 секунд и потыкай её — Chrome требует небольшой вовлечённости.';
+  $('verdict').innerHTML=t;
+}
 async function run(){
-  rows.length=0;$('rows').innerHTML='';$('verdict').textContent='Проверяем…';
-  const https=location.protocol==='https:';
-  add(https?'✅':'❌','Адрес и HTTPS',location.host+(https?'':' · НЕ https'),https?'good':'bad');
-  const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
-  if(ios)add('⚠️','Устройство','iPhone/iPad — установка только через Safari → Поделиться → На экран Домой','warn');
+  rows=[];hard={https:false,man:false,icons:false,sw:false};render();$('verdict').textContent='Проверяем…';
+  const https=location.protocol==='https:';hard.https=https;
+  add('host',https?'✅':'❌','Адрес и HTTPS',location.host+(https?'':' · НЕ https'),https?'good':'bad');
+  add('browser','ℹ️','Браузер',browserName,'');
   let man=null,manUrl=null;
-  const link=document.querySelector('link[rel=manifest]');
-  try{manUrl=new URL(link?link.href:'manifest.webmanifest',location.href);
-    const r=await fetch(manUrl.href+'?t='+Date.now(),{cache:'no-store'});
+  try{
+    const link=document.querySelector('link[rel=manifest]');
+    manUrl=new URL(link?link.href:'manifest.webmanifest',location.href);
+    const r=await fetch(manUrl.href.split('?')[0]+'?t='+Date.now(),{cache:'no-store'});
     if(!r.ok)throw new Error('HTTP '+r.status);
-    man=await r.json();add('✅','Манифест','загружен, display: '+(man.display||'нет'),'good');
-  }catch(e){add('❌','Манифест','не загружается: '+e.message,'bad')}
-  let iconsOk=false;
+    man=await r.json();hard.man=true;
+    add('man','✅','Манифест','загружен, display: '+(man.display||'нет'),'good');
+  }catch(e){add('man','❌','Манифест','не загружается: '+e.message,'bad')}
+  let has192=false,has512=false;
   if(man&&Array.isArray(man.icons)){
-    let has192=false,has512=false;
     for(const ic of man.icons){
-      const u=new URL(ic.src,manUrl).href+'?t='+Date.now();
-      let st='—',size=null;
-      try{const r=await fetch(u,{cache:'no-store'});st=r.status;
-        if(r.ok&&/png/.test(ic.type||'')){size=await imgSize(u);
-          if(size==='192x192')has192=true;if(size==='512x512')has512=true}
-        else if(r.ok&&/svg/.test(ic.type||''))size='svg';
+      const u=new URL(ic.src,manUrl).href.split('?')[0]+'?t='+Date.now();
+      let st='—',label='';
+      try{
+        const r=await fetch(u,{cache:'no-store'});st=r.status;
+        if(r.ok&&/png/i.test(ic.type||'')){
+          const s=await imgSize(u);
+          if(s){label=s.w+'×'+s.h;
+            if(s.w===192&&s.h===192)has192=true;
+            if(s.w===512&&s.h===512)has512=true;
+          }else label='не читается как картинка';
+        }else if(r.ok&&/svg/i.test(ic.type||''))label='svg';
       }catch(e){st='ошибка'}
       const ok=st===200;
-      add(ok?'✅':'❌',ic.src,'HTTP '+st+(size?' · '+size:'')+(ok?'':' ← файл отсутствует'),ok?'good':'bad');
+      add('icon:'+ic.src,ok?'✅':'❌',ic.src,'HTTP '+st+(label?' · '+label:'')+(ok?'':' ← файл отсутствует'),ok?'good':'bad');
     }
-    iconsOk=has192&&has512;
-    add(iconsOk?'✅':'❌','PNG 192 и 512 (обязательны для Chrome)',iconsOk?'оба на месте':'не найдены — загрузи файлы из make-icons.html',iconsOk?'good':'bad');
+    hard.icons=has192&&has512;
+    add('pngs',hard.icons?'✅':'❌','PNG 192 и 512 (обязательны для Chrome)',hard.icons?'оба на месте, размеры верные':'не найдены',hard.icons?'good':'bad');
   }
-  let swOk=false;
   if('serviceWorker'in navigator){
-    try{const reg=await navigator.serviceWorker.getRegistration();
-      swOk=!!(reg&&reg.active);
-      add(swOk?'✅':'⚠️','Service worker',reg?(reg.active?'активен':'есть, но не активен — обнови страницу'):'не зарегистрирован',swOk?'good':'warn');
-      add(navigator.serviceWorker.controller?'✅':'⚠️','Страница под контролем SW',navigator.serviceWorker.controller?'да':'нет — закрой все вкладки и открой заново',navigator.serviceWorker.controller?'good':'warn');
-    }catch(e){add('❌','Service worker',e.message,'bad')}
-  }else add('❌','Service worker','не поддерживается','bad');
-  add('ℹ️','Режим окна',matchMedia('(display-mode: standalone)').matches?'уже установлено ✅':'в браузере','');
-  setTimeout(()=>{add(promptFired?'✅':'ℹ️','Chrome готов к установке',promptFired?'да — жми «Установить»':'событие ещё не приходило (нужно взаимодействие со страницей)','');
-    const hard=https&&man&&iconsOk;
-    $('verdict').innerHTML=ios?'🍎 На iPhone Chrome не устанавливает приложения. Открой этот адрес в <b>Safari</b> → Поделиться → <b>«На экран Домой»</b>.'
-      :hard?'🎉 Все жёсткие условия выполнены. Меню Chrome ⋮ → <b>«Установить приложение»</b>. Если пункта нет — закрой все вкладки сайта, открой заново и побудь на странице ~30 секунд.'
-      :'❌ Установка блокируется из-за пунктов с красным крестиком выше. Чаще всего это отсутствующие PNG-иконки или старый service worker. Пришли этот список — скажу точно, что поправить.';
-  },4000);
+    try{
+      const reg=await navigator.serviceWorker.getRegistration();
+      hard.sw=!!(reg&&reg.active);
+      add('sw',hard.sw?'✅':'⚠️','Service worker',reg?(reg.active?'активен':'есть, но не активен — обнови страницу'):'не зарегистрирован',hard.sw?'good':'warn');
+      add('ctrl',navigator.serviceWorker.controller?'✅':'⚠️','Страница под контролем SW',navigator.serviceWorker.controller?'да':'нет — закрой все вкладки и открой заново',navigator.serviceWorker.controller?'good':'warn');
+    }catch(e){add('sw','❌','Service worker',e.message,'bad')}
+  }else add('sw','❌','Service worker','не поддерживается','bad');
+  add('mode','ℹ️','Режим окна',matchMedia('(display-mode: standalone)').matches?'уже установлено ✅':'в браузере','');
+  add('prompt',promptFired?'✅':'ℹ️','Chrome готов к установке',promptFired?'да — жми «Установить сейчас»':(isFirefox?'в Firefox это событие не приходит — это нормально':'ещё не приходило (нужно взаимодействие со страницей)'),promptFired?'good':'');
+  verdict();setTimeout(verdict,3500);
 }
+$('again').addEventListener('click',run);
+$('install').addEventListener('click',async()=>{
+  if(!deferred)return;
+  try{deferred.prompt();const r=await deferred.userChoice;
+    if(r&&r.outcome==='accepted')$('verdict').innerHTML='🎉 Установлено! Ищи иконку «Вдвоём» на телефоне.';
+    deferred=null;$('install').hidden=true;
+  }catch(e){}
+});
 run();
 </script></body></html>
