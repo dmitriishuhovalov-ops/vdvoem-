@@ -1,4 +1,3 @@
-/* Вдвоём — service worker оболочки. Кэширует саму оболочку; данные приложения живут в облаке. */
 /* Вдвоём — service worker: офлайн-оболочка + PNG-иконки на лету. */
 'use strict';
 const SHELL = 'vdvoem-shell-v3';
