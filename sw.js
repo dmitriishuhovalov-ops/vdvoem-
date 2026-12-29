@@ -1,4 +1,23 @@
-/* Вдвоём — service worker: офлайн-оболочка + PNG-иконки на лету. */
+'use strict';
+const SHELL='vdvoem-shell-v4';
+const ASSETS=['./','./index.html','./manifest.webmanifest','./icon.svg','./icon-maskable.svg','./icon-192.png','./icon-512.png','./icon-maskable-512.png'];
+self.addEventListener('install',e=>{e.waitUntil((async()=>{const c=await caches.open(SHELL);await Promise.allSettled(ASSETS.map(u=>c.add(new Request(u,{cache:'reload'}))));self.skipWaiting()})())});
+self.addEventListener('activate',e=>{e.waitUntil((async()=>{const keys=await caches.keys();await Promise.all(keys.filter(k=>k!==SHELL).map(k=>caches.delete(k)));await self.clients.claim()})())});
+self.addEventListener('message',e=>{if(e.data==='skip')self.skipWaiting()});
+self.addEventListener('fetch',e=>{
+  const req=e.request;if(req.method!=='GET')return;
+  const url=new URL(req.url);if(url.origin!==self.location.origin)return;
+  if(req.mode==='navigate'){
+    e.respondWith((async()=>{try{const res=await fetch(req);const c=await caches.open(SHELL);c.put('./index.html',res.clone());return res}
+      catch(x){return (await caches.match('./index.html'))||(await caches.match('./'))||new Response('Офлайн',{status:503})}})());
+    return;
+  }
+  e.respondWith((async()=>{
+    const hit=await caches.match(req);if(hit)return hit;
+    try{const res=await fetch(req);if(res&&res.status===200&&res.type==='basic'){const c=await caches.open(SHELL);c.put(req,res.clone())}return res}
+    catch(x){return new Response('',{status:504})}
+  })());
+});/* Вдвоём — service worker: офлайн-оболочка + PNG-иконки на лету. */
 'use strict';
 const SHELL = 'vdvoem-shell-v3';
 const ICONS = 'vdvoem-icons-v1';
