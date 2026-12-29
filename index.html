@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Вдвоём — наш год</title>
+<meta name="theme-color" content="#0D0718">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Вдвоём">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0D0718;--sf:#1B1133;--sf2:#251845;--ln:rgba(167,139,250,.2);--ln2:rgba(167,139,250,.4);
+--ink:#F6F0E8;--dim:#B7A9D6;--faint:#8D7FB0;--mag:#FF4FA3;--vio:#8B5CF6;--amber:#FFB454;--mint:#3CE6A0;
+--grad:linear-gradient(115deg,#8B5CF6,#FF4FA3 55%,#FFB454 110%);
+--fd:'Playfair Display',Georgia,serif;--fb:'Manrope',system-ui,sans-serif}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%}
+body{font-family:var(--fb);background:var(--bg);color:var(--ink);overflow:hidden}
+button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
+input{font:inherit;color:var(--ink)}
+:focus-visible{outline:2px solid #3FD2FF;outline-offset:2px;border-radius:8px}
+.sky{position:fixed;inset:-15%;z-index:0;pointer-events:none;filter:blur(90px)}
+.sky i{position:absolute;border-radius:50%}
+.sky i:nth-child(1){width:60vw;height:60vw;background:radial-gradient(circle,rgba(139,92,246,.55),transparent 65%);top:-12%;left:-10%;animation:f1 26s ease-in-out infinite alternate}
+.sky i:nth-child(2){width:48vw;height:48vw;background:radial-gradient(circle,rgba(255,79,163,.4),transparent 65%);top:24%;right:-14%;animation:f2 34s ease-in-out infinite alternate}
+.sky i:nth-child(3){width:44vw;height:44vw;background:radial-gradient(circle,rgba(63,210,255,.28),transparent 65%);bottom:-16%;left:24%;animation:f3 40s ease-in-out infinite alternate}
+@keyframes f1{to{transform:translate(8vw,6vh) scale(1.1)}}
+@keyframes f2{to{transform:translate(-6vw,8vh) scale(.92)}}
+@keyframes f3{to{transform:translate(5vw,-7vh) scale(1.12)}}
+#app{position:fixed;inset:0;width:100%;height:100dvh;border:0;z-index:1;background:var(--bg)}
+.overlay{position:fixed;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;padding:22px;overflow-y:auto;background:var(--bg)}
+.overlay.hide{display:none}
+.card{width:min(440px,100%);background:var(--sf);border:1px solid var(--ln2);border-radius:24px;padding:28px;box-shadow:0 30px 80px rgba(0,0,0,.5);margin:auto;animation:pop .45s cubic-bezier(.2,.9,.3,1.15)}
+@keyframes pop{from{opacity:0;transform:scale(.92) translateY(14px)}}
+.logo{display:flex;align-items:center;gap:11px;margin-bottom:16px}
+.logo svg{width:38px;height:38px}
+.logo b{font-family:var(--fd);font-size:22px}
+h1{font-family:var(--fd);font-size:28px;line-height:1.12;margin-bottom:8px}
+.sub{color:var(--dim);font-size:14px;margin-bottom:18px}
+.field{margin-bottom:13px}
+.field label{display:block;font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);margin-bottom:6px}
+.field input{width:100%;background:var(--bg);border:1px solid var(--ln);border-radius:12px;padding:11px 14px}
+.field input:focus{outline:none;border-color:var(--vio);box-shadow:0 0 0 3px rgba(139,92,246,.2)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font-weight:700;font-size:14.5px;padding:11px 18px;border-radius:13px;border:1px solid var(--ln);background:var(--sf2);transition:.2s;white-space:nowrap}
+.btn:hover{transform:translateY(-1px);border-color:var(--ln2)}
+.btn-p{background:var(--grad);color:#16092B;border:none;box-shadow:0 8px 24px rgba(255,79,163,.3)}
+.btn-p:hover{filter:brightness(1.08)}
+.btn-s{padding:8px 13px;font-size:13px;border-radius:10px}
+.btn[disabled]{opacity:.5;pointer-events:none}
+.err{color:#FF5470;font-size:13px;font-weight:600;min-height:18px;margin:4px 0 8px}
+.hint{font-size:12.5px;color:var(--faint);background:var(--bg);border:1px dashed var(--ln2);border-radius:12px;padding:10px 12px;margin-top:14px}
+.row{display:flex;gap:8px;align-items:center;background:var(--bg);border:1px solid var(--ln);border-radius:12px;padding:9px 11px;margin-bottom:10px}
+.row code{flex:1;font-family:ui-monospace,monospace;font-size:12px;color:#3FD2FF;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#spin{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;gap:14px;align-items:center;justify-content:center;background:var(--bg);color:var(--dim);font-weight:600}
+#spin.hide{display:none}
+.heart{width:54px;height:54px;animation:beat 1.1s ease-in-out infinite}
+@keyframes beat{0%,100%{transform:scale(1)}30%{transform:scale(1.15)}45%{transform:scale(1)}}
+#fab{position:fixed;right:16px;bottom:16px;z-index:20;width:52px;height:52px;border-radius:50%;background:var(--grad);display:flex;align-items:center;justify-content:center;box-shadow:0 10px 30px rgba(255,79,163,.4);transition:.2s}
+#fab:hover{transform:scale(1.07)}
+#fab svg{width:26px;height:26px}
+#menu{position:fixed;right:16px;bottom:78px;z-index:20;width:min(280px,calc(100vw - 32px));background:var(--sf);border:1px solid var(--ln2);border-radius:18px;padding:10px;box-shadow:0 24px 60px rgba(0,0,0,.5);display:none;animation:pop .25s}
+#menu.open{display:block}
+#menu button,#menu a{display:flex;width:100%;align-items:center;gap:10px;padding:11px 12px;border-radius:11px;font-weight:700;font-size:14px;color:var(--dim);text-decoration:none;text-align:left}
+#menu button:hover,#menu a:hover{background:var(--sf2);color:var(--ink)}
+#menu .st{font-size:12px;color:var(--faint);padding:8px 12px 4px;border-top:1px dashed var(--ln);margin-top:6px}
+#banner{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:25;display:none;align-items:center;gap:12px;background:var(--sf);border:1px solid var(--ln2);border-radius:99px;padding:9px 10px 9px 18px;box-shadow:0 16px 44px rgba(0,0,0,.5);font-size:13.5px;font-weight:700;max-width:calc(100vw - 90px)}
+#banner.show{display:flex;animation:pop .3s}
+#banner .x{color:var(--faint);width:28px;height:28px;border-radius:50%;flex-shrink:0}
+#banner .x:hover{color:var(--ink);background:var(--sf2)}
+#offline{position:fixed;inset:0;z-index:30;display:none;align-items:center;justify-content:center;background:rgba(13,7,24,.92);backdrop-filter:blur(6px);text-align:center;padding:24px}
+#offline.show{display:flex}
+#offline .in{max-width:340px}
+#offline .e{font-size:46px;margin-bottom:12px}
+#offline h2{font-family:var(--fd);font-size:24px;margin-bottom:8px}
+#offline p{color:var(--dim);font-size:14px;margin-bottom:18px}
+#toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%) translateY(20px);z-index:40;background:var(--sf2);border:1px solid var(--ln2);border-left:4px solid var(--mint);border-radius:12px;padding:11px 16px;font-size:13.5px;font-weight:600;opacity:0;pointer-events:none;transition:.3s;max-width:calc(100vw - 40px)}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.mo{position:fixed;inset:0;z-index:35;display:none;align-items:center;justify-content:center;padding:22px;background:rgba(8,4,16,.6);backdrop-filter:blur(4px)}
+.mo.open{display:flex}
+.mo .card{max-height:88vh;overflow-y:auto}
+.mo h2{font-family:var(--fd);font-size:23px;margin-bottom:6px}
+.mo .x{position:absolute;top:14px;right:14px;width:34px;height:34px;border-radius:10px;color:var(--faint)}
+.mo .x:hover{color:var(--ink);background:var(--sf2)}
+.mo .card{position:relative}
+.nl{display:flex;gap:10px;font-size:13.5px;color:var(--dim);margin-top:10px}
+.nl b{color:var(--ink)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="sky" aria-hidden="true"><i></i><i></i><i></i></div>
+<iframe id="app" title="Вдвоём — наш план" allow="clipboard-write; clipboard-read; web-share; fullscreen" hidden></iframe>
+
+<div id="spin" class="hide"><svg class="heart" viewBox="0 0 32 32"><defs><linearGradient id="g" x1="0" y1="0" x2="32" y2="32"><stop stop-color="#8B5CF6"/><stop offset=".55" stop-color="#FF4FA3"/><stop offset="1" stop-color="#FFB454"/></linearGradient></defs><path d="M16 27C9 22 5 18 5 13.2C5 9.8 7.6 7.2 10.8 7.2C13 7.2 15 8.4 16 10.2C17 8.4 19 7.2 21.2 7.2C24.4 7.2 27 9.8 27 13.2C27 18 23 22 16 27Z" fill="url(#g)"/></svg>Открываем ваш план…</div>
+
+<div id="setup" class="overlay">
+  <div class="card">
+    <div class="logo"><svg viewBox="0 0 32 32"><path d="M16 27C9 22 5 18 5 13.2C5 9.8 7.6 7.2 10.8 7.2C13 7.2 15 8.4 16 10.2C17 8.4 19 7.2 21.2 7.2C24.4 7.2 27 9.8 27 13.2C27 18 23 22 16 27Z" fill="url(#g)"/></svg><b>Вдвоём</b></div>
+    <h1>Установи наш план на телефон</h1>
+    <p class="sub">Один раз подключи своё приложение Google — дальше оболочка запомнит всё и станет устанавливаемой.</p>
+    <form id="setupForm">
+      <div class="field"><label>Ссылка на приложение (…/exec)</label><input id="sUrl" type="text" placeholder="https://script.google.com/macros/s/…/exec" required></div>
+      <div class="field"><label>Код доступа</label><input id="sCode" type="password" placeholder="ваш код из Code.gs" required></div>
+      <div class="field"><label>Как тебя зовут</label><input id="sName" type="text" maxlength="24" placeholder="Саша / Лера" required></div>
+      <div class="err" id="sErr"></div>
+      <button class="btn btn-p" id="sBtn" type="submit" style="width:100%">Подключить и открыть 💞</button>
+    </form>
+    <div class="hint">💡 После подключения адрес этой страницы станет твоей личной ссылкой. А кнопка «Установить» добавит приложение на телефон как обычное.</div>
+  </div>
+</div>
+
+<div id="offline"><div class="in"><div class="e">📡</div><h2>Нет связи</h2><p>План в облаке, для загрузки нужен интернет. Правки, сделанные офлайн в приложении, отправятся сами, когда сеть вернётся.</p><button class="btn btn-p" id="retryBtn">Попробовать снова</button></div></div>
+
+<button id="fab" aria-label="Меню оболочки" hidden><svg viewBox="0 0 32 32"><path d="M16 27C9 22 5 18 5 13.2C5 9.8 7.6 7.2 10.8 7.2C13 7.2 15 8.4 16 10.2C17 8.4 19 7.2 21.2 7.2C24.4 7.2 27 9.8 27 13.2C27 18 23 22 16 27Z" fill="#16092B"/></svg></button>
+<div id="menu">
+  <button id="mInstall" hidden>⬇️ Установить приложение</button>
+  <button id="mLinks">🔗 Личные ссылки</button>
+  <a id="mTab" href="#" target="_blank" rel="noopener">⤢ Открыть в вкладке</a>
+  <button id="mReset">🚪 Сменить подключение</button>
+  <div class="st" id="mStatus">…</div>
+</div>
+
+<div id="banner"><span>Установить «Вдвоём» на телефон?</span><button class="btn btn-p btn-s" id="bInstall">Установить</button><button class="x" id="bClose" aria-label="Скрыть">✕</button></div>
+
+<div class="mo" id="linksMo"><div class="card">
+  <button class="x" id="linksClose" aria-label="Закрыть">✕</button>
+  <h2>Личные ссылки 🔗</h2>
+  <p class="sub">Имя и код уже внутри. Открыл один раз → установил → вход мгновенный навсегда.</p>
+  <div class="field"><label>Твоя ссылка</label><div class="row"><code id="myLink"></code><button class="btn btn-s" id="copyMy">Копировать</button></div></div>
+  <div class="field"><label>Имя партнёра</label><input id="pName" type="text" maxlength="24" placeholder="Лера"></div>
+  <button class="btn btn-p btn-s" id="makeP">Собрать ссылку для неё 💌</button>
+  <div id="pResult" style="margin-top:12px"></div>
+  <div class="nl"><span>🤖</span><span>Android/Chrome: меню → <b>«Установить приложение»</b> (или наша кнопка).</span></div>
+  <div class="nl"><span>🍎</span><span>iPhone/Safari: Поделиться → <b>«На экран Домой»</b> — откроется без браузерных панелей.</span></div>
+  <div class="nl"><span>🔒</span><span>В ссылке ключ доступа — отправляй только ей.</span></div>
+</div></div>
+
+<div id="toast"></div>
+
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const LS='vd.shell.cfg';
+let cfg=null,deferred=null,iframeLoaded=false;
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),3200)}
+function copyText(t){
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(()=>toast('Скопировано ✅'),()=>fallbackCopy(t))}
+  else fallbackCopy(t);
+}
+function fallbackCopy(t){const ta=document.createElement('textarea');ta.value=t;ta.style.cssText='position:fixed;opacity:0';document.body.appendChild(ta);ta.select();try{document.execCommand('copy');toast('Скопировано ✅')}catch(e){toast('Скопируйте вручную')}ta.remove()}
+function readCfg(){try{return JSON.parse(localStorage.getItem(LS)||'null')}catch(e){return null}}
+function writeCfg(c){try{localStorage.setItem(LS,JSON.stringify(c))}catch(e){}}
+function hashCfg(){
+  const h=new URLSearchParams(location.hash.slice(1));
+  if(h.get('g')&&h.get('c')&&h.get('n'))return{url:h.get('g'),code:h.get('c'),name:h.get('n')};
+  return null;
+}
+function personalHash(c){const p=new URLSearchParams();p.set('g',c.url);p.set('c',c.code);p.set('n',c.name);return p.toString()}
+function myLink(){return location.origin+location.pathname+'#'+personalHash(cfg)}
+function innerSrc(c){return c.url+'#'+personalHash(c)}
+function setHash(c){try{history.replaceState(null,'','#'+personalHash(c))}catch(e){}}
+function standalone(){return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}
+function status(){
+  const on=navigator.onLine;
+  $('mStatus').textContent=(on?'🟢 онлайн':'🟠 офлайн')+(cfg?' · '+esc(cfg.name):'')+(standalone()?' · установлено':'');
+  $('offline').classList.toggle('show',!on&&!!cfg);
+}
+function apply(c,save){
+  cfg=c;writeCfg(c);if(save)setHash(c);
+  $('setup').classList.add('hide');
+  $('spin').classList.remove('hide');
+  const f=$('app');f.hidden=false;
+  iframeLoaded=false;
+  f.src=innerSrc(c);
+  $('mTab').href=innerSrc(c);
+  $('fab').hidden=false;
+  $('myLink').textContent=myLink();
+  status();
+  setTimeout(()=>{if(!iframeLoaded)$('spin').classList.add('hide')},9000);
+  maybeBanner();
+}
+$('app').addEventListener('load',()=>{iframeLoaded=true;$('spin').classList.add('hide')});
+function showSetup(){$('setup').classList.remove('hide');$('app').hidden=true;$('app').src='about:blank';$('fab').hidden=true;$('menu').classList.remove('open');$('banner').classList.remove('show');$('offline').classList.remove('show')}
+$('setupForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  const url=$('sUrl').value.trim(),code=$('sCode').value.trim(),name=$('sName').value.trim();
+  if(!/^https:\/\/script\.google\.com\/.+\/exec/.test(url)){$('sErr').textContent='Нужна ссылка вида https://script.google.com/macros/s/…/exec';return}
+  if(!code||!name){$('sErr').textContent='Заполни код и имя.';return}
+  $('sErr').textContent='';$('sBtn').disabled=true;
+  apply({url,code,name},true);
+  $('sBtn').disabled=false;
+  toast('Готово! Теперь можно установить приложение ⬇️');
+});
+$('retryBtn').addEventListener('click',()=>{if(cfg){$('spin').classList.remove('hide');$('app').src=innerSrc(cfg)}status()});
+addEventListener('online',status);addEventListener('offline',status);
+$('fab').addEventListener('click',()=>$('menu').classList.toggle('open'));
+document.addEventListener('click',e=>{if(!e.target.closest('#menu')&&!e.target.closest('#fab'))$('menu').classList.remove('open')});
+$('mReset').addEventListener('click',()=>{try{localStorage.removeItem(LS)}catch(e){}try{history.replaceState(null,'',location.pathname)}catch(e){}cfg=null;showSetup()});
+$('mLinks').addEventListener('click',()=>{$('menu').classList.remove('open');$('myLink').textContent=myLink();$('linksMo').classList.add('open')});
+$('linksClose').addEventListener('click',()=>$('linksMo').classList.remove('open'));
+$('linksMo').addEventListener('click',e=>{if(e.target===$('linksMo'))$('linksMo').classList.remove('open')});
+$('copyMy').addEventListener('click',()=>copyText(myLink()));
+$('makeP').addEventListener('click',()=>{
+  const n=$('pName').value.trim();if(!n){toast('Впиши имя партнёра');return}
+  const link=location.origin+location.pathname+'#'+personalHash(Object.assign({},cfg,{name:n}));
+  $('pResult').innerHTML='<div class="field"><label>Ссылка для '+esc(n)+'</label><div class="row"><code>'+esc(link)+'</code><button class="btn btn-s" id="copyP">Копировать</button></div></div><button class="btn btn-p btn-s" id="shareP">Отправить 💌</button>';
+  $('copyP').addEventListener('click',()=>copyText(link));
+  $('shareP').addEventListener('click',()=>{if(navigator.share)navigator.share({title:'Вдвоём — наш план',text:'Твоя личная ссылка на наш план 💞',url:link}).catch(()=>{});else copyText(link)});
+});
+/* установка */
+function maybeBanner(){if(deferred&&!standalone()&&!localStorage.getItem('vd.shell.hideBanner'))$('banner').classList.add('show')}
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('mInstall').hidden=false;maybeBanner()});
+async function doInstall(){
+  if(!deferred){toast('Меню браузера → «Установить приложение» / «На экран Домой»');return}
+  $('banner').classList.remove('show');
+  deferred.prompt();
+  const r=await deferred.userChoice;
+  deferred=null;$('mInstall').hidden=true;
+  if(r&&r.outcome==='accepted')toast('Установлено 💞 Ярлык на телефоне!');
+}
+$('bInstall').addEventListener('click',doInstall);
+$('mInstall').addEventListener('click',()=>{$('menu').classList.remove('open');doInstall()});
+$('bClose').addEventListener('click',()=>{$('banner').classList.remove('show');try{localStorage.setItem('vd.shell.hideBanner','1')}catch(e){}});
+addEventListener('appinstalled',()=>{deferred=null;$('banner').classList.remove('show');$('mInstall').hidden=true;toast('Установлено 💞');status()});
+/* service worker */
+if('serviceWorker'in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){
+  navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+/* старт */
+(function(){
+  const c=hashCfg()||readCfg();
+  if(c&&c.url&&c.code&&c.name)apply(c,true);else showSetup();
+  status();
+})();
+</script>
+</body>
+</html>
